@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="PilahCepat — game arcade memilah sampah Indonesia: organik, anorganik, B3, dan residu dalam 60 detik.">
+<title>PilahCepat — Game Pilah Sampah Indonesia</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="23" fill="#2f9e44"/>
+        <path d="M24 8c-6 5-9 9-9 14a9 9 0 0 0 18 0c0-5-3-9-9-14z" fill="#fff"/>
+        <path d="M24 15v16M24 23l-5-4M24 27l5-5" stroke="#2f9e44" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>PilahCepat</h1>
+        <small data-i18n="tagline">PILAH SAMPAH · 60 DETIK · INDONESIA</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="pause-btn" class="chip-btn" type="button" hidden aria-label="Jeda / Pause">⏸ Jeda</button>
+      <button id="lang-btn" class="chip-btn" type="button" aria-label="Ganti bahasa / Switch language">EN</button>
+      <button id="mute-btn" class="chip-btn" type="button" aria-pressed="false" aria-label="Suara / Sound">Suara: Nyala</button>
+    </div>
+  </header>
+
+  <!-- HUD -->
+  <div id="hud" role="status" aria-live="off">
+    <div class="hud-card"><div class="hud-label" data-i18n="hud_score">Skor</div><div class="hud-value" id="hud-score">0</div></div>
+    <div class="hud-card" id="hud-timer-card"><div class="hud-label" data-i18n="hud_time">Waktu</div><div class="hud-value" id="hud-time">60</div><div class="hud-sub" id="hud-time-sub">detik</div></div>
+    <div class="hud-card"><div class="hud-label" data-i18n="hud_level">Level</div><div class="hud-value" id="hud-level">1</div><div class="hud-sub" id="hud-level-sub">/ 5</div></div>
+    <div class="hud-card"><div class="hud-label" data-i18n="hud_combo">Combo</div><div class="hud-value" id="hud-combo">×1</div><div class="hud-sub" id="hud-combo-sub">0 beruntun</div></div>
+  </div>
+  <div id="timebar" aria-hidden="true"><div id="timebar-fill"></div></div>
+
+  <!-- Play area -->
+  <main id="stage" aria-label="Area permainan">
+    <div id="stage-hint" data-i18n="stage_hint">Tekan “Mulai” untuk bermain.<br>Item sampah akan jatuh — masukkan ke tong yang benar!</div>
+    <div id="feedback" role="status" aria-live="polite"></div>
+  </main>
+
+  <!-- Bins -->
+  <div id="bins" role="group" aria-label="Tong sampah">
+    <button class="bin" type="button" data-category="organik" aria-label="Tong Organik">
+      <span class="bin-key">1</span>
+      <span class="bin-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><path d="M24 6C15 12 11 17 11 24a13 13 0 0 0 26 0c0-7-4-12-13-18z" fill="#fff" opacity="0.95"/><path d="M24 16v18M24 24l-7-6M24 29l7-7" stroke="#2e7d32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="bin-name" data-i18n="bin_organik">Organik</span>
+      <span class="bin-name-en">Organic</span>
+    </button>
+    <button class="bin" type="button" data-category="anorganik" aria-label="Tong Anorganik">
+      <span class="bin-key">2</span>
+      <span class="bin-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><path d="M24 9a15 15 0 1 1-15 15" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M9 9l7 13H2L9 9z" fill="#fff" transform="rotate(8 9 15)"/></svg>
+      </span>
+      <span class="bin-name" data-i18n="bin_anorganik">Anorganik</span>
+      <span class="bin-name-en">Recyclable</span>
+    </button>
+    <button class="bin" type="button" data-category="b3" aria-label="Tong B3">
+      <span class="bin-key">3</span>
+      <span class="bin-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><path d="M24 5L45 41H3L24 5z" fill="#fff" opacity="0.95" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M24 17v11" stroke="#c62828" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="34" r="2.6" fill="#c62828"/></svg>
+      </span>
+      <span class="bin-name" data-i18n="bin_b3">B3</span>
+      <span class="bin-name-en">Hazardous</span>
+    </button>
+    <button class="bin" type="button" data-category="residu" aria-label="Tong Residu">
+      <span class="bin-key">4</span>
+      <span class="bin-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><path d="M12 14h24l-2.5 26a4 4 0 0 1-4 3.6h-11a4 4 0 0 1-4-3.6L12 14z" fill="#fff" opacity="0.95"/><path d="M17 14V9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M19 21v12M24 21v12M29 21v12" stroke="#616161" stroke-width="3" stroke-linecap="round"/></svg>
+      </span>
+      <span class="bin-name" data-i18n="bin_residu">Residu</span>
+      <span class="bin-name-en">Residual</span>
+    </button>
+  </div>
+
+  <!-- Practice bar (only in practice mode) -->
+  <div id="practice-bar">
+    <span id="practice-stats">0 / 0 benar</span>
+    <button id="practice-next" class="btn btn-primary" type="button" data-i18n="practice_next">Item berikutnya</button>
+  </div>
+
+  <footer class="credit">
+    <span data-i18n="credit">Kategori mengikuti praktik pemilahan rumah tangga KLHK &amp; bank sampah. Fakta bersumber dari KLHK/SIPSN &amp; Jambeck dkk. (2015).</span>
+  </footer>
+</div>
+
+<!-- Start overlay -->
+<div class="overlay" id="start-overlay">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <div class="logo-mark" aria-hidden="true">
+      <svg width="64" height="64" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#2f9e44"/><path d="M24 8c-6 5-9 9-9 14a9 9 0 0 0 18 0c0-5-3-9-9-14z" fill="#fff"/><path d="M24 15v16M24 23l-5-4M24 27l5-5" stroke="#2f9e44" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <h2 id="start-title">PilahCepat</h2>
+    <p class="panel-sub" data-i18n="start_sub">Game arcade memilah sampah Indonesia. Seberapa cepat dan seberapa tepat kamu memilah?</p>
+    <div class="howto">
+      <h3 data-i18n="howto_title">Cara main</h3>
+      <ol>
+        <li data-i18n="howto_1">Item sampah jatuh satu per satu. Klik / ketuk item, lalu klik tong yang benar — atau seret item langsung ke tong.</li>
+        <li data-i18n="howto_2">Jawaban benar beruntun menaikkan combo dan pengali poin (sampai ×3).</li>
+        <li data-i18n="howto_3">Jawaban salah mereset combo — baca alasannya, itu yang bikin kamu makin jago.</li>
+        <li data-i18n="howto_4">Awas item jebakan! Gelas kertas, struk belanja, dan sedotan bukan yang kamu kira.</li>
+        <li data-i18n="howto_5">Ronde 60 detik, level 1–5. Tiap naik level, ada fakta sampah Indonesia.</li>
+      </ol>
+      <div class="bin-dots">
+        <span class="bin-dot organik">Organik</span>
+        <span class="bin-dot anorganik">Anorganik</span>
+        <span class="bin-dot b3">B3</span>
+        <span class="bin-dot residu">Residu</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button id="start-btn" class="btn btn-primary" type="button" data-i18n="start_play">▶ Mulai main</button>
+      <button id="practice-btn" class="btn btn-ghost" type="button" data-i18n="start_practice">Mode latihan</button>
+    </div>
+    <p class="panel-sub" style="margin:12px 0 0; font-size:12px;" data-i18n="start_note">Skor terbaik tersimpan di perangkat ini. Tanpa akun, tanpa internet.</p>
+  </div>
+</div>
+
+<!-- Pause overlay -->
+<div class="overlay" id="pause-overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <h2 id="pause-title" data-i18n="pause_title">Jeda</h2>
+    <p class="panel-sub" data-i18n="pause_sub">Istirahat sebentar. Timer ikut berhenti.</p>
+    <div class="btn-row">
+      <button id="resume-btn" class="btn btn-primary" type="button" data-i18n="pause_resume">Lanjut main</button>
+      <button id="pause-menu-btn" class="btn btn-ghost" type="button" data-i18n="end_menu">Menu utama</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fact overlay -->
+<div class="overlay" id="fact-overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="fact-title">
+    <div class="fact-card">
+      <div class="fact-kicker" id="fact-kicker">Tahukah kamu?</div>
+      <p class="fact-text" id="fact-text"></p>
+      <p class="fact-source" id="fact-source"></p>
+    </div>
+    <div class="btn-row">
+      <button id="fact-continue" class="btn btn-primary" type="button" data-i18n="fact_continue">Lanjut main</button>
+    </div>
+  </div>
+</div>
+
+<!-- End overlay -->
+<div class="overlay" id="end-overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <h2 id="end-title" data-i18n="end_title">Waktu habis!</h2>
+    <p class="panel-sub" id="end-subtitle" data-i18n="end_sub">Ronde selesai. Ini hasilmu:</p>
+    <div class="score-big" id="end-score">0</div>
+    <div class="score-best" id="end-best"></div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-value" id="end-correct">0</div><div class="stat-label" data-i18n="stat_correct">Benar</div></div>
+      <div class="stat-box"><div class="stat-value" id="end-accuracy">0%</div><div class="stat-label" data-i18n="stat_accuracy">Akurasi</div></div>
+      <div class="stat-box"><div class="stat-value" id="end-maxcombo">0</div><div class="stat-label" data-i18n="stat_maxcombo">Combo max</div></div>
+    </div>
+    <div class="leaderboard">
+      <h3 data-i18n="lb_title">Skor terbaik (perangkat ini)</h3>
+      <ol id="leaderboard-list"></ol>
+    </div>
+    <div class="btn-row">
+      <button id="again-btn" class="btn btn-primary" type="button" data-i18n="end_again">Main lagi</button>
+      <button id="menu-btn" class="btn btn-ghost" type="button" data-i18n="end_menu">Menu utama</button>
+    </div>
+  </div>
+</div>
+
+<p class="sr-only" id="sr-status" role="status" aria-live="polite"></p>
+
+<script src="items.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
